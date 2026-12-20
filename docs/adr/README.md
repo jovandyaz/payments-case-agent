@@ -14,3 +14,4 @@ Write a new record when a change alters a spec decision or a DESIGN.md trade-off
 | [0006](0006-fail-closed-masking.md)                        | PII masking fails closed: every run of 8 or more digits is masked                 | Accepted | 2026-10-05 |
 | [0007](0007-variant-decision-rule-before-the-first-run.md) | The model variant is chosen by a decision rule written before the first run       | Accepted | 2026-10-05 |
 | [0008](0008-canaries-measure-rubber-stamping.md)           | Seeded canary proposals measure whether operators actually review                 | Accepted | 2026-10-05 |
+| [0009](0009-injection-guard-stays-a-fork.md)               | The injection guard stays a fork; `@jovandyaz/llm-router` does not replace it     | Accepted | 2026-12-20 |
