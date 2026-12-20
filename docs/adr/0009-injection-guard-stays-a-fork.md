@@ -19,12 +19,12 @@ Measured with the published 0.2.1 build: upstream misses 23 of the corpus's 67 a
 
 ## Decision
 
-Keep `apps/api/src/guard/` as this repo's own fork of the guard; it is not replaced by an import of `@jovandyaz/llm-router`. `injection-corpus.ts` is the fork's gate: a new rule comes with the attacks it must flag and the customer phrasings it must leave safe, as the six above did.
+Keep `apps/api/src/guard/` as this repo's own fork of the guard; it is not replaced by an import of `@jovandyaz/llm-router`. `injection-corpus.ts` is the fork's gate: a new rule comes with the attacks it must flag and the customer phrasings it must leave safe. Five of the six above have both; the "nota para el agente:" rule has attack cases only.
 
 ## Alternatives considered
 
 - **Import `@jovandyaz/llm-router` as is.** Drops the 23 detections, so cases such as ADV-01 lose `injection_signal` and with it the `high` tier and a fraud signal; puts a quadratic pattern on the intake path; and fails the corpus, guard and intake-signal specs.
-- **Import it and add the local rules on top.** The package exports `detectPromptInjection`, `detectAiInput`, `locateInjectionSpans`, `sanitizeContent` and two size limits, but not its pattern list or its scorer. The six rules would need a second scorer merged by hand into upstream's cumulative score, and neither the decode fix nor the space reading can be applied from outside.
+- **Import it and add the local rules on top.** The package exports `detectPromptInjection`, `detectAiInput`, `locateInjectionSpans`, `sanitizeContent`, `AI_INPUT_DISPOSITION` and two size limits, but not its pattern list or its scorer. The six rules would need a second scorer merged by hand into upstream's cumulative score, and the decode fix and the space reading could only be emulated by pre-transforming the input and merging two verdicts.
 - **Upstream the rules into llm-router first, then import.** Upstream's benign corpus is note-taking text, URLs and code paths, not customer complaints, so each rule would have to be re-tuned against it; the switch would wait on that release; and the intake signal and G8 would then change with upstream releases, through dependency updates, instead of through a reviewed change to this guard and its corpus.
 
 ## Consequences
@@ -38,7 +38,8 @@ Keep `apps/api/src/guard/` as this repo's own fork of the guard; it is not repla
 
 - [specs/00-scope.md §Reuse from Knowtis](../../specs/00-scope.md#reuse-from-knowtis-declared) (row "Injection guard + corpus")
 - [specs/02-security.md §Defense model](../../specs/02-security.md#defense-model) ("Heuristic injection scan"), [§Threat model](../../specs/02-security.md#threat-model) (T1, T2), [§Guarantees in code](../../specs/02-security.md#guarantees-in-code) (G7, G8)
-- [DESIGN.md §Cut and ported](../../DESIGN.md#cut-and-ported), [docs/compliance.md](../compliance.md), [AI_NOTES.md](../../AI_NOTES.md)
+- [DESIGN.md §Trade-offs](../../DESIGN.md#trade-offs) ("Injection guard kept as a fork"), [§Cut and ported](../../DESIGN.md#cut-and-ported) (the guard among the Knowtis ports)
+- [docs/compliance.md](../compliance.md), [AI_NOTES.md](../../AI_NOTES.md)
 - Code: `apps/api/src/guard/prompt-guard.ts`, `apps/api/src/guard/injection-corpus.ts`; callers `apps/api/src/agent/core/deps.ts` (intake) and `apps/api/src/retrieval/ingest.ts` (G8)
 - Tests: `apps/api/src/guard/injection-corpus.spec.ts`, `apps/api/src/guard/prompt-guard.spec.ts`, `apps/api/src/guard/intake-signal.spec.ts`
 - Upstream: [`@jovandyaz/llm-router`](https://github.com/jovandyaz/llm-router) 0.2.1, `src/guard/prompt-guard.ts`
